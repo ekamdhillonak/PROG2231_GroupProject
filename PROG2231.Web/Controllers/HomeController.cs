@@ -1,14 +1,32 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PROG2231.Web.Data;
 using PROG2231.Web.Models;
 
 namespace PROG2231.Web.Controllers;
 
+// Serves the public news homepage, privacy page, and error page.
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly ApplicationDbContext _context;
+
+    public HomeController(ApplicationDbContext context)
     {
-        return View();
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        List<Post> posts = await _context.Posts
+            .Include(p => p.Category)
+            .Include(p => p.PostTags)
+                .ThenInclude(pt => pt.Tag)
+            .OrderByDescending(p=> p.CreatedAt)
+            .ToListAsync();
+
+        return View(posts);
+
     }
 
     public IActionResult Privacy()

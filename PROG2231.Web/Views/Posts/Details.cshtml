@@ -1,0 +1,45 @@
+@model PROG2231.Web.Models.Post
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="py-4">
+    <div class="mb-3">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            &larr; Back to Latest News
+        </a>
+    </div>
+
+    <article class="card shadow-sm">
+        @if (!string.IsNullOrWhiteSpace(Model.PostImage))
+        {
+            <img src="@Model.PostImage" class="card-img-top" alt="@Model.Title" style="max-height: 420px; object-fit: cover;" />
+        }
+
+        <div class="card-body p-4">
+            <div class="mb-2">
+                @if (Model.Category != null)
+                {
+                    <span class="badge bg-primary">@Model.Category.Name</span>
+                }
+                @foreach (var pt in Model.PostTags)
+                {
+                    @if (pt.Tag != null)
+                    {
+                        <span class="badge bg-secondary">@pt.Tag.Name</span>
+                    }
+                }
+            </div>
+
+            <h1 class="card-title mb-2">@Model.Title</h1>
+            <p class="lead text-muted">@Model.Excerpt</p>
+
+            <div class="text-muted small border-top border-bottom py-2 mb-4">
+                By <strong>@Model.Author</strong> &middot; Published @Model.CreatedAt.ToLocalTime().ToString("MMMM dd, yyyy")
+            </div>
+
+            <div class="card-text" style="white-space: pre-line;">@Model.Content</div>
+        </div>
+    </article>
+</div>
