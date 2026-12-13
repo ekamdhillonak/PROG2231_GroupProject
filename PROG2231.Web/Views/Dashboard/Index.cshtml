@@ -1,0 +1,258 @@
+@using Microsoft.AspNetCore.Identity
+@using PROG2231.Web.Models
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var posts = ViewBag.Posts as List<Post> ?? new List<Post>();
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var tags = ViewBag.Tags as List<Tag> ?? new List<Tag>();
+    var users = ViewBag.Users as List<IdentityUser> ?? new List<IdentityUser>();
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<div class ="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h1 class="mb-1">Management Dashboard</h1>
+            <p class="text-muted mb-0">Manage posts, categories, tags, and registered user accounts.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Posts" asp-action="Create" class="btn btn-primary">+ New Post</a>
+            <a asp-controller="Categories" asp-action="Create" class="btn btn-outline-primary">+ New Category</a>
+            <a asp-controller="Tags" asp-action="Create" class="btn btn-outline-secondary">+ New Tag</a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Posts</div>
+                    <div class="fs-3 fw-bold">@posts.Count</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Categories</div>
+                    <div class="fs-3 fw-bold">@categories.Count</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Tags</div>
+                    <div class="fs-3 fw-bold">@tags.Count</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Users</div>
+                    <div class="fs-3 fw-bold">@users.Count</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Posts Table -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Posts</h5>
+            <a asp-controller="Posts" asp-action="Create" class="btn btn-sm btn-primary">Create Post</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Tags</th>
+                        <th>Author</th>
+                        <th>Published</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!posts.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">No posts yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var post in posts)
+                        {
+                            <tr>
+                                <td>@post.Title</td>
+                                <td>@(post.Category?.Name ?? "-")</td>
+                                <td>
+                                    @foreach (var pt in post.PostTags)
+                                    {
+                                        if (pt.Tag != null)
+                                        {
+                                            <span class="badge bg-secondary">@pt.Tag.Name</span>
+                                        }
+                                    }
+                                </td>
+                                <td>@post.Author</td>
+                                <td>@post.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                                    <a asp-controller="Posts" asp-action="Edit" asp-route-id="@post.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <a asp-controller="Posts" asp-action="Delete" asp-route-id="@post.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Categories & Tags Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Categories</h5>
+                    <a asp-controller="Categories" asp-action="Index" class="btn btn-sm btn-outline-primary">All Categories</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!categories.Any())
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">No categories yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var category in categories)
+                                {
+                                    <tr>
+                                        <td>@category.Name</td>
+                                        <td class="text-end text-nowrap">
+                                            <a asp-controller="Categories" asp-action="Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                            <a asp-controller="Categories" asp-action="Delete" asp-route-id="@category.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Tags</h5>
+                    <a asp-controller="Tags" asp-action="Index" class="btn btn-sm btn-outline-secondary">All Tags</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!tags.Any())
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">No tags yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var tag in tags)
+                                {
+                                    <tr>
+                                        <td>@tag.Name</td>
+                                        <td class="text-end text-nowrap">
+                                            <a asp-controller="Tags" asp-action="Edit" asp-route-id="@tag.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                            <a asp-controller="Tags" asp-action="Delete" asp-route-id="@tag.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- User Account Management -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">User Accounts</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Email / Username</th>
+                        <th>User ID</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!users.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">No users found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var u in users)
+                        {
+                            <tr>
+                                <td>@(u.Email ?? u.UserName)</td>
+                                <td class="small text-muted">@u.Id</td>
+                                <td class="text-end">
+                                    @if (u.Id == currentUserId)
+                                    {
+                                        <span class="badge bg-info text-dark">Current User</span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Dashboard" asp-action="DeleteUser" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this user account?');">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
